@@ -74,6 +74,7 @@ exports.loginController=async(req,res)=>{
 
    }
    catch(err){
+    console.log(err)
     res.status(500).json(err)
    }
 }
@@ -95,7 +96,10 @@ exports.googleLoginController = async (req, res) => {
 
     if (existingUser) {
 
-      const token = jwt.sign(email, process.env.jwt_password)
+     const token = jwt.sign(
+  { UserEmail: existingUser.email },
+  process.env.jwt_password
+)
       res.status(200).json({ users: existingUser, token })
     }
     else {
@@ -103,7 +107,15 @@ exports.googleLoginController = async (req, res) => {
       await newUser.save()
       console.log(newUser);
       
-      const token = jwt.sign({ userEmail: newUser.email }, process.env.jwt_password)
+      const token = jwt.sign(
+  { UserEmail: newUser.email },
+  process.env.jwt_password
+)
+
+
+
+
+
       res.status(200).json({ user: newUser, token })
     }
 
@@ -127,7 +139,7 @@ exports.getDonorProfile=async(req,res)=>{
     res.status(200).json(profile)
   }
   catch(err){
-    res.status(500),json(err)
+    res.status(500).json(err)
   }
 }
 
